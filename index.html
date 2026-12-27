@@ -100,7 +100,7 @@ function draw() {
   if (!D) { $('app').innerHTML = `${note()}<button ${act('reload')}>再試一次</button>`; return; }
   const e = D.events?.[U.ev];
   if (D.title) $('title').innerHTML = esc(D.title).replace(/聯合/, '<br>聯合') + '報名';
-  $('info').innerHTML = e ? `<p>${dayText(e.d)}${esc(e.time)} ${e.meal === false ? '聚會' : '用餐'}</p>${e.meal === false ? '<p>這次不用餐</p>' : ''}<p>${e.closed ? '報名已截止' : e.end.slice(0, 10) === e.d ? `報名到當天 ${e.end.slice(11)} 截止` : `報名到 ${dayText(e.end.slice(0, 10))}截止`}</p>${e.note ? `<small>${esc(e.note)}</small>` : ''}` : '';
+  $('info').innerHTML = e ? `<p>${dayText(e.d)}${esc(e.time)} ${e.time !== '18:30' ? '集合' : e.meal === false ? '聚會' : '用餐'}</p>${e.meal === false ? '<p>這次不用餐</p>' : ''}<p>${e.closed ? '報名已截止' : e.end.slice(0, 10) === e.d ? `報名到當天 ${e.end.slice(11)} 截止` : `報名到 ${dayText(e.end.slice(0, 10))}截止`}</p>${e.note ? `<small>${esc(e.note)}</small>` : ''}` : '';
   const tabs = []; if (D.events?.length > 1) D.events.forEach((x, i) => tabs.push(`<button ${act('ev', i)} aria-pressed="${U.ev === i}">${Number(x.d.slice(5, 7))}/${Number(x.d.slice(8))} 聚會</button>`));
   if (D.me?.leader && e) tabs.push(`<button ${act('tab', U.tab === 'list' ? 'me' : 'list')} aria-pressed="${U.tab === 'list'}">${U.tab === 'list' ? '回我的報名' : '看報名表'}</button>`);
   $('nav').innerHTML = tabs.join(''); $('nav').hidden = !tabs.length;
