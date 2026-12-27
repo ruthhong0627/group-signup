@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>聯合小組報名</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1626);--ink:light-dark(#141d30,#eef2fa);--soft:light-dark(#e8eefa,#1d2a47);--line:light-dark(#b7c4de,#3c4d75);--main:light-dark(#1d4480,#28569e);--sub:light-dark(#4a566e,#b5c1da);--new:light-dark(#a3410a,#ffb37d);--warn:light-dark(#fff0d6,#46320f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol{margin:0;padding:0}ol{list-style:none}button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 16px;font-weight:700}
+:focus-visible{outline:4px solid #f2a33a;outline-offset:2px}h2{font-size:28px;font-weight:900;line-height:1.25}h3{font-size:22px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>button:disabled{opacity:.5}.err{background:var(--warn);border-radius:12px;padding:14px 18px;font-weight:700}body.busy{cursor:progress}body.busy main{opacity:.55;pointer-events:none}.wall h3{margin-top:0}</style>
+</head><body>
+<style>
+header{background:var(--main);color:#fff;padding:22px max(16px,4vw)}header>*{max-width:680px;margin-inline:auto}
+h1{font-size:clamp(28px,5vw,40px);font-weight:900;line-height:1.2}header p{font-size:21px;font-weight:500;margin-top:4px}header small{font-size:15px;display:block;margin-top:8px}
+nav{display:flex;gap:8px;margin-top:14px}nav button{flex:1;padding-inline:4px;background:transparent;color:#fff;border-color:#ffffff88}nav button[aria-pressed=true]{background:#fff;color:#1d4480;border-color:#fff}
+main{max-width:712px;margin:auto;padding:22px 16px 48px;display:grid;gap:16px}
+</style>
+<header><h1 id="title">聯合小組報名</h1><div id="info"></div><nav id="nav" hidden></nav></header>
+<style>
+.big{display:grid;gap:12px}.big button{min-height:78px;font-size:25px;text-align:left;padding:10px 20px}.big span,.other span{display:block;font-size:17px;font-weight:400;color:var(--sub)}
+.done{background:var(--main);color:#fff;border-radius:14px;padding:16px 18px;display:flex;gap:12px;justify-content:space-between;align-items:center}.done.no{background:var(--soft);color:var(--ink)}.done b{font-size:27px;font-weight:900;line-height:1.25;display:block}.done span{font-size:18px}.done button{flex:none;color:var(--ink)}
+.other{text-align:left;padding:14px 18px;font-size:22px}.ok{background:var(--soft);border-radius:12px;padding:12px 18px;font-weight:700}.note{font-size:16px;color:var(--sub)}
+label{font-weight:700;display:block}input{width:100%;min-height:58px;font-size:24px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 14px;margin-top:6px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:8px}.wall li{background:var(--soft);border-radius:8px;text-align:center;padding:7px 2px;font-weight:700;font-size:20px;line-height:1.25;overflow-wrap:anywhere}.wall small{display:block;font-size:13px;font-weight:400}.wall .nw{color:var(--new)}.wall .no{background:none;border:1px solid var(--line);font-weight:500}.wall .wt{background:var(--warn);font-weight:500}.wall .me{background:var(--main);color:#fff}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px}.names button{font-size:22px;min-height:66px;padding:6px}.names small{display:block;font-size:14px;font-weight:400}.names .nw{color:var(--new)}.names button[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+.st{display:grid;grid-template-columns:repeat(4,1fr);background:var(--soft);border-radius:12px;padding:12px 4px;text-align:center}.st b{display:block;font-size:34px;line-height:1.15;font-weight:900}.st span{font-size:15px}
+.duty{border:2px solid var(--line);border-radius:14px;padding:12px 16px}.duty ol{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;text-align:center}.duty li{font-weight:700;font-size:20px;overflow-wrap:anywhere}.duty small{display:block;font-size:15px;font-weight:400;color:var(--sub)}.duty .me{background:var(--main);color:#fff;border-radius:8px}.duty .me small{color:#fff}.duty .bad{background:var(--warn);border-radius:8px}
+table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid var(--line);padding:9px 6px;text-align:center}th{background:var(--soft);font-size:17px}td:first-child{font-weight:700}td.nw{color:var(--new)}
+.up{background:var(--warn);border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}.up button{background:var(--main);border-color:var(--main);color:#fff}
+</style>
+<main id="app" aria-live="polite"><h2>請稍候…</h2></main>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+// 只需要改這兩行
+const LIFF_ID = '2013455634-gpcHvFGm';
+const API = 'https://script.google.com/macros/s/AKfycbygIREX0eHeZ9g09CnDU_51EscGma1F22s8JwIDT4pkYg14sO4RvjKRrrOStAxxpWZE/exec';
+
+const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const T = { eat: '報名，要用餐', play: '報名，不用餐', no: '這次不克參加' };
+let D = null, U = { tab: 'me', view: 'home', who: '', ev: 0, edit: false, msg: '', err: '', name: '', by: '' };
+const goes = p => p.a === 'eat' || p.a === 'play', wait = p => p.m && !p.a && !p.skip, split = s => s.split(/[\/／、]/).map(x => x.trim()).filter(Boolean);
+const ev = () => D.events[U.ev];
+const dayText = d => { const [y, m, n] = d.split('-').map(Number); return `${m}月${n}日（週${'日一二三四五六'[new Date(Date.UTC(y, m - 1, n)).getUTCDay()]}）`; };
+const act = (a, v = '') => `data-a="${a}" data-v="${esc(v)}"`;
+
+async function api(body) {
+  document.body.classList.add('busy');
+  try {
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ ...body, token: liff.getAccessToken() }) });
+    const j = await r.json();
+    if (j.error) { U.err = j.error; return null; }
+    U.err = ''; D = j; if (D.events && U.ev >= D.events.length) U.ev = 0;
+    return j;
+  } catch (e) { U.err = '連線不順，請再試一次'; return null; }
+  finally { document.body.classList.remove('busy'); }
+}
+
+const btns = (a, ks = ['eat', 'play', 'no']) => `<div class="big">${ks.map(k => `<button ${act(a, k)}>${T[k]}</button>`).join('')}</div>`;
+const note = () => (U.err ? `<p class="err" role="alert">${esc(U.err)}</p>` : '') + (U.msg ? `<p class="ok" role="status">${esc(U.msg)}</p>` : '');
+const back = `<button ${act('view', 'home')}>回上一頁</button>`;
+const wall = (t, l, c) => l.length ? `<div><h3>${t} ${l.length} 人</h3><ol class="wall">${l.map(p => { const me = p.n === D.me.n; return `<li class="${me ? 'me' : c || (p.m ? '' : 'nw')}">${esc(p.n)}${me ? '<small>您在這裡</small>' : p.m ? '' : '<small>新朋友</small>'}</li>`; }).join('')}</ol></div>` : '';
+const find = n => ev().people.find(p => p.n === n);
+const off = n => { const l = split(n); return l.length > 0 && l.every(x => find(x)?.a === 'no'); };
+const duty = () => ev().duty.some(d => d[1]) ? `<div class="duty"><h3>這次分工</h3><ol>${ev().duty.map(([r, n]) => `<li class="${split(n).includes(D.me.n) ? 'me' : U.tab === 'list' && off(n) ? 'bad' : ''}"><small>${r}</small>${esc(n).replace(/[\/／]/g, '<br>') || '—'}</li>`).join('')}</ol></div>` : '';
+
+function first() {
+  if (U.view === 'new') return `<h2>歡迎您來！</h2><label for="fn">您的名字<input id="fn" value="${esc(U.name)}" maxlength="12" autocomplete="off" placeholder="小名或英文名都可以"></label><label for="fb">誰邀請您來的？（可以不填）<input id="fb" value="${esc(U.by)}" maxlength="12" autocomplete="off"></label>${note()}<div class="big"><button ${act('bindNew')}>下一步</button></div>${back}`;
+  if (U.view === 'sure') return `<h2>您是「${esc(U.who)}」嗎？</h2>${note()}<div class="big"><button ${act('bind', U.who)}>對，我是${esc(U.who)}</button></div><button ${act('view', 'names')}>不是，重新選</button>`;
+  if (U.view === 'names') return `<h2>請按您的名字</h2>${note()}<div class="names">${D.names.map(n => `<button ${act('sure', n)}>${esc(n)}</button>`).join('')}</div><p class="note">找不到自己的名字，請找小組長。</p>${back}`;
+  return `<h2>歡迎！請問您是？</h2><p>只有第一次會問，之後會自動認得您。</p>${note()}<div class="big"><button ${act('view', 'names')}>我的名字在名單上<span>組員，或別人幫我報過名</span></button><button ${act('view', 'new')}>我是新朋友<span>第一次來，名單上沒有我</span></button></div>`;
+}
+function home() {
+  const e = ev(), a = e.mine, on = a === 'eat' || a === 'play', mine = e.duty.filter(d => split(d[1]).includes(D.me.n)), lock = e.closed && !D.me.leader;
+  return `<h2>${esc(D.me.n)}，您好</h2>${mine.map(d => `<p class="ok">${split(d[1]).length > 1 ? '你們' : '您'}這次負責「${d[0]}」</p>`).join('')}
+  ${a && !U.edit ? `<div class="done ${on ? '' : 'no'}"><div><b>${on ? '您已經報名了' : '您這次不克參加'}</b><span>${on ? T[a].slice(3) : '已經收到您的回覆'}</span></div>${lock ? '' : `<button ${act('edit')}>更改</button>`}</div>` : lock ? '' : btns('reply')}
+  ${lock ? '<p class="err">報名已經截止。要報名或更改，請直接聯絡小組長。</p>' : ''}${note()}
+  ${D.me.member && !lock ? `<button class="other" ${act('view', 'other')}>幫別人報名<span>組員、家人、新朋友都從這裡</span></button>` : ''}
+  ${duty()}${D.me.member ? wall('已報名', e.people.filter(goes)) + wall('這次不克參加', e.people.filter(p => p.a === 'no'), 'no') + wall('還沒回覆', e.people.filter(wait), 'wt') : ''}`;
+}
+function other() {
+  if (U.view === 'otherNew') return `<h2>幫新朋友報名</h2><label for="fn">新朋友的名字<input id="fn" value="${esc(U.name)}" maxlength="12" autocomplete="off" placeholder="小名或英文名都可以"></label>${note()}${btns('replyNew', ['eat', 'play'])}<button ${act('view', 'other')}>回上一頁</button>`;
+  if (U.view === 'otherWho') return `<h2>幫 ${esc(U.who)} 報名</h2>${note()}${btns('replyFor')}<button ${act('view', 'other')}>選別人</button>`;
+  return `<h2>要幫誰報名？</h2>${note()}<button class="other" ${act('view', 'otherNew')}>第一次來的新朋友<span>名單上沒有的人，按這裡</span></button><div class="names">${D.pick.map(n => { const p = find(n); return `<button class="${p && !p.m ? 'nw' : ''}" ${act('who', n)}>${esc(n)}<small>${p?.a ? T[p.a] : '還沒回覆'}</small></button>`; }).join('')}</div>${back}`;
+}
+function list() {
+  const e = ev(), g = e.people.filter(goes), w = e.people.filter(wait), up = D.guests.filter(x => x.c >= D.limit);
+  const gaps = e.duty.filter(d => d[1]).map(([r, n]) => off(n) ? `<p class="up"><b>${r}：${esc(n)} 不克參加，請找人代替</b></p>` : !split(n).some(x => find(x)?.a) ? `<p class="up"><b>${r}：${esc(n)} 還沒回覆，請確認</b></p>` : '').join('');
+  return `<h2>報名表</h2><div class="st"><div><b>${g.length}</b><span>參加</span></div><div><b>${g.filter(p => p.a === 'eat').length}</b><span>用餐</span></div><div><b>${g.filter(p => !p.m).length}</b><span>新朋友</span></div><div><b>${w.length}</b><span>未回覆</span></div></div>
+  ${note()}${duty()}${gaps}${up.map(x => `<div class="up"><div><b>${esc(x.n)} 已經報名過 ${x.c} 次</b></div><button ${act('promote', x.n)}>轉為會員</button></div>`).join('')}
+  <div><h3>報名名單</h3><table><tr><th>名字</th><th>用餐</th><th>分工</th></tr>${g.map(p => `<tr><td class="${p.m ? '' : 'nw'}">${esc(p.n)}${p.m ? '' : '（新朋友）'}</td><td>${p.a === 'eat' ? '要' : '不用'}</td><td>${e.duty.filter(d => split(d[1]).includes(p.n)).map(d => d[0]).join('、')}</td></tr>`).join('') || '<tr><td colspan="3">還沒有人報名</td></tr>'}</table></div>
+  ${wall('這次不克參加', e.people.filter(p => p.a === 'no'), 'no')}${wall('還沒回覆', w, 'wt')}`;
+}
+function draw() {
+  if (!D) { $('app').innerHTML = `${note()}<button ${act('reload')}>再試一次</button>`; return; }
+  const e = D.events?.[U.ev];
+  if (D.title) $('title').innerHTML = esc(D.title).replace(/聯合/, '<br>聯合') + '報名';
+  $('info').innerHTML = e ? `<p>${dayText(e.d)}${esc(e.time)} 用餐</p><p>${e.closed ? '報名已截止' : e.end.slice(0, 10) === e.d ? `報名到當天 ${e.end.slice(11)} 截止` : `報名到 ${dayText(e.end.slice(0, 10))}截止`}</p>${e.note ? `<small>${esc(e.note)}</small>` : ''}` : '';
+  const tabs = []; if (D.events?.length > 1) D.events.forEach((x, i) => tabs.push(`<button ${act('ev', i)} aria-pressed="${U.ev === i}">${Number(x.d.slice(5, 7))}/${Number(x.d.slice(8))} 聚會</button>`));
+  if (D.me?.leader && e) tabs.push(`<button ${act('tab', U.tab === 'list' ? 'me' : 'list')} aria-pressed="${U.tab === 'list'}">${U.tab === 'list' ? '回我的報名' : '看報名表'}</button>`);
+  $('nav').innerHTML = tabs.join(''); $('nav').hidden = !tabs.length;
+  $('app').innerHTML = !D.me ? first() : !e ? '<h2>目前沒有開放報名的聚會</h2>' : U.tab === 'list' ? list() : U.view.startsWith('other') ? other() : home();
+}
+
+// 把名單貼回打開連結的群組
+function card(d) {
+  const e = D.events.find(x => x.d === d.date), g = e.people.filter(goes), no = e.people.filter(p => p.a === 'no'), w = e.people.filter(wait).length;
+  const what = d.a === 'no' ? '這次不克參加' : '報名了', head = d.who === d.by ? `${d.who} ${what}` : `${d.by} 幫 ${d.who} ${d.a === 'no' ? '回覆不克參加' : '報名了'}`;
+  const url = 'https://liff.line.me/' + LIFF_ID, sum = `參加 ${g.length} 人，用餐 ${g.filter(p => p.a === 'eat').length} 人`;
+  const text = `${head}\n${dayText(e.d)}${sum}\n${g.map(p => p.n).join('、')}${no.length ? `\n不克參加：${no.map(p => p.n).join('、')}` : ''}\n還沒回覆 ${w} 人\n報名：${url}`;
+  const cell = p => ({ type: 'text', text: p ? p.n : ' ', size: 'sm', align: 'center', flex: 1, color: p && p.n === d.who ? '#1d4480' : p && !p.m ? '#a3410a' : '#333333', weight: p && p.n === d.who ? 'bold' : 'regular' });
+  const grid = []; for (let i = 0; i < g.length; i += 4) grid.push({ type: 'box', layout: 'horizontal', contents: [0, 1, 2, 3].map(j => cell(g[i + j])) });
+  const t = (s, o = {}) => ({ type: 'text', text: s, wrap: true, size: 'sm', color: '#555555', ...o });
+  const body = [t(head, { size: 'lg', weight: 'bold', color: '#1d4480' }), t(dayText(e.d) + sum, { weight: 'bold', color: '#111111' })];
+  if (grid.length) body.push({ type: 'separator' }, ...grid, { type: 'separator' });
+  if (no.length) body.push(t('不克參加：' + no.map(p => p.n).join('、')));
+  body.push(t(`還沒回覆 ${w} 人`));
+  return { text, flex: { type: 'flex', altText: `${head}，${sum}`, contents: { type: 'bubble', body: { type: 'box', layout: 'vertical', spacing: 'sm', contents: body }, footer: { type: 'box', layout: 'vertical', contents: [{ type: 'button', style: 'primary', color: '#1d4480', action: { type: 'uri', label: '我要報名', uri: url } }] } } } };
+}
+async function share(d) {
+  if (!d.changed || !D.me.member) return true;
+  const c = card(d);
+  for (const m of [c.flex, { type: 'text', text: c.text }]) { try { await liff.sendMessages([m]); return true; } catch (e) { console.warn(e); } }
+  return false;
+}
+async function reply(extra, a) {
+  const j = await api({ action: 'reply', date: ev().d, a, ...extra });
+  if (!j) return;
+  const d = j.did; Object.assign(U, { view: 'home', edit: false, name: '', msg: d.who === d.by ? '' : `已幫 ${d.who} 回覆：${T[a]}` });
+  draw();
+  if (!await share(d)) U.msg = (U.msg ? U.msg + '。' : '') + '報名成功，但名單沒有貼到群組。請從 LINE 群組裡點連結打開';
+}
+const A = {
+  view(v) { Object.assign(U, { view: v, msg: '', err: '', edit: false }); if (v !== 'otherNew' && v !== 'new') U.name = U.by = ''; },
+  sure(v) { U.who = v; U.view = 'sure'; U.err = ''; }, who(v) { U.who = v; U.view = 'otherWho'; U.msg = U.err = ''; },
+  edit() { U.edit = true; U.msg = ''; }, ev(v) { A.view('home'); U.ev = +v; }, tab(v) { A.view('home'); U.tab = v; },
+  async bind(v) { if (await api({ action: 'bind', name: v })) A.view('home'); },
+  async bindNew() { if (await api({ action: 'bind', isNew: true, name: U.name, by: U.by })) A.view('home'); },
+  reply: v => reply({}, v), replyFor: v => reply({ who: U.who }, v),
+  replyNew(v) { if (!U.name.trim()) { U.err = '請先輸入名字'; return; } return reply({ newName: U.name }, v); },
+  async promote(v) { if (await api({ action: 'promote', name: v })) U.msg = v + ' 已轉為會員'; },
+  async reload() { await api({ action: 'state' }); }
+};
+let busy = false;
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b || busy) return;
+  busy = true; try { await A[b.dataset.a](b.dataset.v); } finally { busy = false; }
+  draw(); scrollTo(0, 0);
+});
+document.addEventListener('input', e => { if (e.target.id === 'fn') U.name = e.target.value; if (e.target.id === 'fb') U.by = e.target.value; });
+(async () => {
+  try {
+    await liff.init({ liffId: LIFF_ID });
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    await api({ action: 'state' });
+  } catch (e) { console.error(e); U.err = '打不開報名頁，請關掉後從 LINE 群組重新點連結'; }
+  draw();
+})();
+</script></body></html>
