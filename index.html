@@ -12,7 +12,7 @@ button{cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--
 :focus-visible{outline:4px solid #f2a33a;outline-offset:2px}h2{font-size:23px;font-weight:900;line-height:1.25}h3{font-size:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<style>button:disabled{opacity:.5}.err{background:var(--warn);border-radius:12px;padding:10px 14px;font-weight:700}body.busy{cursor:progress}body.busy main{opacity:.55;pointer-events:none}.wall h3{margin-top:0}.big{gap:8px!important}main{gap:12px!important;padding-top:14px!important}header{padding-block:14px!important}.done,.other,.duty{padding:9px 14px!important}.ok{padding:8px 14px!important}.wall li{padding:4px 2px!important}</style>
+<style>button:disabled{opacity:.5}.err{background:var(--warn);border-radius:12px;padding:10px 14px;font-weight:700}body.busy{cursor:progress}body.busy main{opacity:.55;pointer-events:none}.wall h3{margin-top:0}.big{gap:8px!important}main{gap:12px!important;padding-top:14px!important}header{padding-block:14px!important}.done,.other,.duty{padding:9px 14px!important}.ok{padding:8px 14px!important}.wall li{padding:4px 2px!important}h1{font-size:19px!important}h1 br{display:none}header p{font-size:14px!important;margin-top:2px!important}nav{margin-top:8px!important}nav button{font-size:14px;min-height:36px;padding-block:4px}</style>
 </head><body>
 <style>
 header{background:var(--main);color:#fff;padding:22px max(16px,4vw)}header>*{max-width:680px;margin-inline:auto}
@@ -67,7 +67,7 @@ const back = `<button ${act('view', 'home')}>回上一頁</button>`;
 const wall = (t, l, c) => l.length ? `<div><h3>${t} ${l.length} 人</h3><ol class="wall">${l.map(p => { const me = p.n === D.me.n; return `<li class="${me ? 'me' : c || (p.m ? '' : 'nw')}">${esc(p.n)}${me ? '<small>您在這裡</small>' : p.m ? '' : '<small>新朋友</small>'}</li>`; }).join('')}</ol></div>` : '';
 const find = n => ev().people.find(p => p.n === n);
 const off = n => { const l = split(n); return l.length > 0 && l.every(x => find(x)?.a === 'no'); };
-const duty = () => ev().duty.some(d => d[1]) ? `<div class="duty"><h3>這次分工</h3><ol>${ev().duty.map(([r, n]) => `<li class="${split(n).includes(D.me.n) ? 'me' : U.tab === 'list' && off(n) ? 'bad' : ''}"><small>${r}</small>${esc(n).replace(/[\/／]/g, '<br>') || '—'}</li>`).join('')}</ol></div>` : '';
+const duty = () => ev().duty.some(d => d[1]) ? `<div class="duty"><h3>這次分工</h3><ol>${ev().duty.map(([r, n]) => `<li class="${split(n).includes(D.me.n) ? 'me' : off(n) ? 'bad' : ''}"><small>${r}</small>${esc(n).replace(/[\/／]/g, '<br>') || '—'}${off(n) ? '<small>找代打</small>' : ''}</li>`).join('')}</ol></div>` : '';
 
 function first() {
   if (U.view === 'new') return `<h2>歡迎您來！</h2><label for="fn">您的名字<input id="fn" value="${esc(U.name)}" maxlength="12" autocomplete="off" placeholder="小名或英文名都可以"></label><label for="fb">誰邀請您來的？（可以不填）<input id="fb" value="${esc(U.by)}" maxlength="12" autocomplete="off"></label>${note()}<div class="big"><button ${act('bindNew')}>下一步</button></div>${back}`;
@@ -77,7 +77,7 @@ function first() {
 }
 function home() {
   const e = ev(), a = e.mine, on = a === 'eat' || a === 'play', mine = e.duty.filter(d => split(d[1]).includes(D.me.n)), lock = e.closed && !D.me.leader;
-  return `<h2>${esc(D.me.n)}，您好</h2>${mine.map(d => `<p class="ok">${split(d[1]).length > 1 ? '你們' : '您'}這次負責「${d[0]}」</p>`).join('')}
+  return `<h2>${esc(D.me.n)}，您好</h2>${mine.map(d => `<p class="${off(d[1]) ? 'err' : 'ok'}">${split(d[1]).length > 1 ? '你們' : '您'}這次負責「${d[0]}」${off(d[1]) ? '，請找人代打，並告訴小組長' : ''}</p>`).join('')}
   ${a && !U.edit ? `<div class="done ${on ? '' : 'no'}"><div><b>${on ? '您已經報名了' : '您這次不克參加'}</b><span>${on ? (meal() ? T[a].slice(3) : '這次不用餐') : '已經收到您的回覆'}</span></div>${lock ? '' : `<button ${act('edit')}>更改</button>`}</div>` : lock ? '' : btns('reply')}
   ${lock ? '<p class="err">報名已經截止。要報名或更改，請直接聯絡小組長。</p>' : ''}${note()}
   ${D.me.member && !lock ? `<button class="other" ${act('view', 'other')}>幫別人報名<span>組員、家人、新朋友都從這裡</span></button>` : ''}
@@ -90,7 +90,7 @@ function other() {
 }
 function list() {
   const e = ev(), g = e.people.filter(goes), w = e.people.filter(wait), up = D.guests.filter(x => x.c >= D.limit);
-  const gaps = e.duty.filter(d => d[1]).map(([r, n]) => off(n) ? `<p class="up"><b>${r}：${esc(n)} 不克參加，請找人代替</b></p>` : !split(n).some(x => find(x)?.a) ? `<p class="up"><b>${r}：${esc(n)} 還沒回覆，請確認</b></p>` : '').join('');
+  const gaps = e.duty.filter(d => d[1]).map(([r, n]) => off(n) ? `<p class="up"><b>${r}：${esc(n)} 不克參加，請找人代打</b></p>` : !split(n).some(x => find(x)?.a) ? `<p class="up"><b>${r}：${esc(n)} 還沒回覆，請確認</b></p>` : '').join('');
   return `<h2>報名表</h2><div class="st"><div><b>${g.length}</b><span>參加</span></div><div><b>${meal() ? g.filter(p => p.a === 'eat').length : '—'}</b><span>用餐</span></div><div><b>${g.filter(p => !p.m).length}</b><span>新朋友</span></div><div><b>${w.length}</b><span>未回覆</span></div></div>
   ${note()}${duty()}${gaps}${up.map(x => `<div class="up"><div><b>${esc(x.n)} 已經報名過 ${x.c} 次</b></div><button ${act('promote', x.n)}>轉為會員</button></div>`).join('')}
   <div><h3>報名名單</h3><table><tr><th>名字</th><th>用餐</th><th>分工</th></tr>${g.map(p => `<tr><td class="${p.m ? '' : 'nw'}">${esc(p.n)}${p.m ? '' : '（新朋友）'}</td><td>${meal() && p.a === 'eat' ? '要' : '不用'}</td><td>${e.duty.filter(d => split(d[1]).includes(p.n)).map(d => d[0]).join('、')}</td></tr>`).join('') || '<tr><td colspan="3">還沒有人報名</td></tr>'}</table></div>
@@ -112,10 +112,10 @@ function card(d) {
   const e = D.events.find(x => x.d === d.date), g = e.people.filter(goes);
   const what = d.a === 'no' ? '這次不克參加' : '報名了', head = d.who === d.by ? `${d.who} ${what}` : `${d.by} 幫 ${d.who} ${d.a === 'no' ? '回覆不克參加' : '報名了'}`;
   const sum = `參加 ${g.length} 人，${e.meal === false ? '這次不用餐' : `用餐 ${g.filter(p => p.a === 'eat').length} 人`}`;
-  const t = (text, o) => ({ type: 'text', text, size: 'sm', wrap: true, ...o });
+  const gap = d.a === 'no' ? e.duty.filter(x => split(x[1]).includes(d.who) && split(x[1]).every(n => e.people.find(p => p.n === n)?.a === 'no')).map(x => x[0]).join('、') : '', t = (text, o) => ({ type: 'text', text, size: 'sm', wrap: true, ...o });
   // 小卡片：兩行字，點了就打開報名頁看完整名單
-  return { text: `${head}\n${dayText(e.d)}${sum}`, flex: { type: 'flex', altText: `${head}，${sum}`, contents: { type: 'bubble', size: 'kilo', body: { type: 'box', layout: 'vertical', spacing: 'xs', paddingAll: '12px', action: { type: 'uri', label: '看名單', uri: 'https://liff.line.me/' + LIFF_ID }, contents: [
-    t(head, { weight: 'bold', color: '#1d4480' }), t(`${Number(e.d.slice(5, 7))}/${Number(e.d.slice(8))} ${sum}　看名單 ›`, { size: 'xs', color: '#666666' })] } } } };
+  return { text: `${head}\n${gap ? `「${gap}」需要找人代打，` : ''}${dayText(e.d)}${sum}`, flex: { type: 'flex', altText: `${head}，${sum}`, contents: { type: 'bubble', size: 'kilo', body: { type: 'box', layout: 'vertical', spacing: 'xs', paddingAll: '12px', action: { type: 'uri', label: '看名單', uri: 'https://liff.line.me/' + LIFF_ID }, contents: [
+    t(head, { weight: 'bold', color: '#1d4480' }), ...(gap ? [t(`「${gap}」需要找人代打`, { weight: 'bold', color: '#a3410a' })] : []), t(`${Number(e.d.slice(5, 7))}/${Number(e.d.slice(8))} ${sum}　看名單 ›`, { size: 'xs', color: '#666666' })] } } } };
 }
 async function share(d) {
   if (!d.changed || !D.me.member) return true;
