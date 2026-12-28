@@ -64,7 +64,7 @@ async function api(body) {
 const btns = (a, ks = ['eat', 'play', 'no']) => `<div class="big">${ks.filter(k => meal() || k !== 'eat').map(k => `<button ${act(a, k)}>${say(k)}</button>`).join('')}</div>`;
 const note = () => (U.err ? `<p class="err" role="alert">${esc(U.err)}</p>` : '') + (U.msg ? `<p class="ok" role="status">${esc(U.msg)}</p>` : '');
 const back = `<button ${act('view', 'home')}>回上一頁</button>`;
-const wall = (t, l, c) => l.length ? `<div><h3>${t} ${l.length} 人</h3><ol class="wall">${l.map(p => { const me = p.n === D.me.n; return `<li class="${me ? 'me' : c || (p.m ? '' : 'nw')}">${esc(p.n)}${me ? '<small>您在這裡</small>' : p.m ? '' : '<small>新朋友</small>'}</li>`; }).join('')}</ol></div>` : '';
+const wall = (t, l, c, x = '') => l.length ? `<div><h3>${t} ${l.length} 人${x}</h3><ol class="wall">${l.map(p => { const me = p.n === D.me.n; return `<li class="${me ? 'me' : c || (p.m ? '' : 'nw')}">${esc(p.n)}${(s => s && `<small>${s}</small>`)([me && '您', !p.m && '新朋友', p.a === 'play' && meal() && '不用餐'].filter(Boolean).join('・'))}</li>`; }).join('')}</ol></div>` : '';
 const find = n => ev().people.find(p => p.n === n);
 const off = n => { const l = split(n); return l.length > 0 && l.every(x => find(x)?.a === 'no'); };
 const duty = () => ev().duty.some(d => d[1]) ? `<div class="duty"><h3>這次分工</h3><ol>${ev().duty.map(([r, n]) => `<li class="${split(n).includes(D.me.n) ? 'me' : off(n) ? 'bad' : ''}"><small>${r}</small>${esc(n).replace(/[\/／]/g, '<br>') || '—'}${off(n) ? '<small>找代打</small>' : ''}</li>`).join('')}</ol></div>` : '';
@@ -80,8 +80,8 @@ function home() {
   return `<h2>${esc(D.me.n)}，您好</h2>${mine.map(d => `<p class="${off(d[1]) ? 'err' : 'ok'}">${split(d[1]).length > 1 ? '你們' : '您'}這次負責「${d[0]}」${off(d[1]) ? '，請找人代打，並告訴小組長' : ''}</p>`).join('')}
   ${a && !U.edit ? `<div class="done ${on ? '' : 'no'}"><div><b>${on ? '您已經報名了' : '您這次不克參加'}</b><span>${on ? (meal() ? T[a].slice(3) : '這次不用餐') : '已經收到您的回覆'}</span></div>${lock ? '' : `<button ${act('edit')}>更改</button>`}</div>` : lock ? '' : btns('reply')}
   ${lock ? '<p class="err">報名已經截止。要報名或更改，請直接聯絡小組長。</p>' : ''}${note()}
-  ${D.me.member && !lock ? `<button class="other" ${act('view', 'other')}>幫別人報名<span>組員、家人、新朋友都從這裡</span></button>` : ''}
-  ${duty()}${D.me.member ? wall('已報名', e.people.filter(goes)) + wall('這次不克參加', e.people.filter(p => p.a === 'no'), 'no') + wall('還沒回覆', e.people.filter(wait), 'wt') : ''}`;
+  ${D.me.member && !lock ? `<button class="other" ${act('view', 'other')}>幫別人報名<span>組員、家人、新朋友都從這裡</span></button>` : ''}${on ? `<button class="other" ${act('dish')}>帶點心或菜來分享<span>${myDish() ? '您要帶：' + esc(myDish()) : '有要帶再按，沒有不用填'}</span></button>` : ''}
+  ${duty()}${D.me.member ? food() + wall('已報名', e.people.filter(goes), '', meal() ? `（用餐 ${e.people.filter(p => p.a === 'eat').length} 人）` : '') + wall('這次不克參加', e.people.filter(p => p.a === 'no'), 'no') + wall('還沒回覆', e.people.filter(wait), 'wt') : ''}`;
 }
 function other() {
   if (U.view === 'otherNew') return `<h2>幫新朋友報名</h2><label for="fn">新朋友的名字<input id="fn" value="${esc(U.name)}" maxlength="12" autocomplete="off" placeholder="小名或英文名都可以"></label>${note()}${btns('replyNew', ['eat', 'play'])}<button ${act('view', 'other')}>回上一頁</button>`;
@@ -89,11 +89,11 @@ function other() {
   return `<h2>要幫誰報名？</h2>${note()}<button class="other" ${act('view', 'otherNew')}>第一次來的新朋友<span>名單上沒有的人，按這裡</span></button><div class="names">${D.pick.map(n => { const p = find(n); return `<button class="${p && !p.m ? 'nw' : ''}" ${act('who', n)}>${esc(n)}<small>${p?.a ? say(p.a) : '還沒回覆'}</small></button>`; }).join('')}</div>${back}`;
 }
 function list() {
-  const e = ev(), g = e.people.filter(goes), w = e.people.filter(wait), up = D.guests.filter(x => x.c >= D.limit);
-  const gaps = e.duty.filter(d => d[1]).map(([r, n]) => off(n) ? `<p class="up"><b>${r}：${esc(n)} 不克參加，請找人代打</b></p>` : !split(n).some(x => find(x)?.a) ? `<p class="up"><b>${r}：${esc(n)} 還沒回覆，請確認</b></p>` : '').join('');
+  const e = ev(), g = e.people.filter(goes), w = e.people.filter(wait), up = (D.guests || []).filter(x => x.c >= D.limit);
+  const gaps = !D.me.leader ? '' : e.duty.filter(d => d[1]).map(([r, n]) => off(n) ? `<p class="up"><b>${r}：${esc(n)} 不克參加，請找人代打</b></p>` : !split(n).some(x => find(x)?.a) ? `<p class="up"><b>${r}：${esc(n)} 還沒回覆，請確認</b></p>` : '').join('');
   return `<h2>報名表</h2><div class="st"><div><b>${g.length}</b><span>參加</span></div><div><b>${meal() ? g.filter(p => p.a === 'eat').length : '—'}</b><span>用餐</span></div><div><b>${g.filter(p => !p.m).length}</b><span>新朋友</span></div><div><b>${w.length}</b><span>未回覆</span></div></div>
   ${note()}${duty()}${gaps}${up.map(x => `<div class="up"><div><b>${esc(x.n)} 已經報名過 ${x.c} 次</b></div><button ${act('promote', x.n)}>轉為會員</button></div>`).join('')}
-  <div><h3>報名名單</h3><table><tr><th>名字</th><th>用餐</th><th>分工</th></tr>${g.map(p => `<tr><td class="${p.m ? '' : 'nw'}">${esc(p.n)}${p.m ? '' : '（新朋友）'}</td><td>${meal() && p.a === 'eat' ? '要' : '不用'}</td><td>${e.duty.filter(d => split(d[1]).includes(p.n)).map(d => d[0]).join('、')}</td></tr>`).join('') || '<tr><td colspan="3">還沒有人報名</td></tr>'}</table></div>
+  <div><h3>報名名單</h3><table><tr><th>名字</th><th>用餐</th><th>分工</th><th>帶什麼</th></tr>${g.map(p => `<tr><td class="${p.m ? '' : 'nw'}">${esc(p.n)}${p.m ? '' : '（新朋友）'}</td><td>${meal() && p.a === 'eat' ? '要' : '不用'}</td><td>${e.duty.filter(d => split(d[1]).includes(p.n)).map(d => d[0]).join('、')}</td><td>${esc(p.d || '')}</td></tr>`).join('') || '<tr><td colspan="4">還沒有人報名</td></tr>'}</table></div>
   ${wall('這次不克參加', e.people.filter(p => p.a === 'no'), 'no')}${wall('還沒回覆', w, 'wt')}`;
 }
 function draw() {
@@ -102,9 +102,9 @@ function draw() {
   if (D.title) $('title').innerHTML = esc(D.title).replace(/聯合/, '<br>聯合') + '報名';
   $('info').innerHTML = e ? `<p>${dayText(e.d)}${esc(e.time)} ${e.time !== '18:30' ? '集合' : e.meal === false ? '聚會' : '用餐'}</p>${e.meal === false ? '<p>這次不用餐</p>' : ''}<p>${e.closed ? '報名已截止' : e.end.slice(0, 10) === e.d ? `報名到當天 ${e.end.slice(11)} 截止` : `報名到 ${dayText(e.end.slice(0, 10))}截止`}</p>${e.note ? `<small>${esc(e.note)}</small>` : ''}` : '';
   const tabs = []; if (D.events?.length > 1) D.events.forEach((x, i) => tabs.push(`<button ${act('ev', i)} aria-pressed="${U.ev === i}">${Number(x.d.slice(5, 7))}/${Number(x.d.slice(8))} 聚會</button>`));
-  if (D.me?.leader && e) tabs.push(`<button ${act('tab', U.tab === 'list' ? 'me' : 'list')} aria-pressed="${U.tab === 'list'}">${U.tab === 'list' ? '回我的報名' : '看報名表'}</button>`);
+  if (D.me?.member && e) tabs.push(`<button ${act('tab', U.tab === 'list' ? 'me' : 'list')} aria-pressed="${U.tab === 'list'}">${U.tab === 'list' ? '回我的報名' : '看報名表'}</button>`);
   $('nav').innerHTML = tabs.join(''); $('nav').hidden = !tabs.length;
-  $('app').innerHTML = !D.me ? first() : !e ? '<h2>目前沒有開放報名的聚會</h2>' : U.tab === 'list' ? list() : U.view.startsWith('other') ? other() : home();
+  $('app').innerHTML = !D.me ? first() : !e ? '<h2>目前沒有開放報名的聚會</h2>' : U.tab === 'list' ? list() : U.view === 'dish' ? dishForm() : U.view.startsWith('other') ? other() : home();
 }
 
 // 把名單貼回打開連結的群組
@@ -119,7 +119,7 @@ function card(d) {
 }
 async function share(d) {
   if (!d.changed || !D.me.member) return true;
-  const c = card(d);
+  const c = d.dish ? dishCard(d) : card(d);
   for (const m of [c.flex, { type: 'text', text: c.text }]) { try { await liff.sendMessages([m]); return true; } catch (e) { console.warn(e); } }
   return false;
 }
@@ -130,7 +130,7 @@ async function reply(extra, a) {
   draw();
   if (!await share(d)) U.msg = (U.msg ? U.msg + '。' : '') + '報名成功，但名單沒有貼到群組。請從 LINE 群組裡點連結打開';
 }
-const A = {
+const myDish = () => find(D.me.n)?.d || '', food = () => { const l = ev().people.filter(p => goes(p) && p.d); return l.length ? `<div class="duty"><h3>大家帶來分享的</h3>${l.map(p => `<p><b>${esc(p.d)}</b>　${esc(p.n)}</p>`).join('')}</div>` : ''; }; const dishForm = () => `<h2>帶點心或菜來分享</h2><label for="fn">您要帶什麼？<input id="fn" value="${esc(U.name)}" maxlength="20" autocomplete="off" placeholder="例如：滷味"></label><p class="note">可以直接按下面的，或自己打字</p><div class="names">${['主菜', '青菜', '湯', '水果', '點心', '飲料'].map(x => `<button ${act('chip', x)}>${x}</button>`).join('')}</div>${note()}<div class="big"><button ${act('saveDish')}>確定</button></div>${myDish() ? `<button ${act('dropDish')}>這次不帶了</button>` : ''}${food()}${back}`; const dishCard = d => { const s = `${d.who} 要帶：${d.dish}`, t = (text, o) => ({ type: 'text', text, size: 'sm', wrap: true, ...o }); return { text: s, flex: { type: 'flex', altText: s, contents: { type: 'bubble', size: 'kilo', body: { type: 'box', layout: 'vertical', spacing: 'xs', paddingAll: '12px', action: { type: 'uri', label: '看名單', uri: 'https://liff.line.me/' + LIFF_ID }, contents: [t(s, { weight: 'bold', color: '#1d4480' }), t(`${Number(d.date.slice(5, 7))}/${Number(d.date.slice(8))} 看大家帶什麼 ›`, { size: 'xs', color: '#666666' })] } } } }; }; const bring = async text => { const j = await api({ action: 'dish', date: ev().d, text }); if (!j) return; Object.assign(U, { view: 'home', name: '', msg: j.dish.dish ? '已記下，謝謝您！' : '已取消' }); draw(); if (j.dish.dish) await share(j.dish); }; const A = { dish() { A.view('dish'); U.name = myDish(); }, chip(v) { U.err = ''; U.name = (U.name.trim() ? U.name.trim() + '、' + v : v).slice(0, 20); }, saveDish() { if (!U.name.trim()) { U.err = '請先填要帶什麼'; return; } return bring(U.name); }, dropDish: () => bring(''),
   view(v) { Object.assign(U, { view: v, msg: '', err: '', edit: false }); if (v !== 'otherNew' && v !== 'new') U.name = U.by = ''; },
   sure(v) { U.who = v; U.view = 'sure'; U.err = ''; }, who(v) { U.who = v; U.view = 'otherWho'; U.msg = U.err = ''; },
   edit() { U.edit = true; U.msg = ''; }, ev(v) { A.view('home'); U.ev = +v; }, tab(v) { A.view('home'); U.tab = v; },
